@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbf6ed" />
+  <title>滴嘟创作屋 · AI 小说与绘图工作台</title>
+  <meta name="description" content="接入 OpenAI 兼容 API，用参考文件和参考图完成小说创作与分项控制的图片生成。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23fbf6ed'/%3E%3Cpath d='M14 39c0-9 7-16 16-16 3-8 15-10 20-2 8 0 12 6 12 13 0 8-6 14-14 14H23c-5 0-9-4-9-9Z' fill='%23fffdf7' stroke='%233f3548' stroke-width='3'/%3E%3Ccircle cx='30' cy='39' r='2.5' fill='%233f3548'/%3E%3Ccircle cx='45' cy='39' r='2.5' fill='%233f3548'/%3E%3Cpath d='M35 45c2 2 4 2 6 0' fill='none' stroke='%233f3548' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=20261127k" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-write" viewBox="0 0 24 24"><path d="M5 19.2c2.9-.2 5.6-1.2 7.8-3.4l5.9-5.9a2.2 2.2 0 0 0-3.1-3.1l-5.9 5.9c-2.2 2.2-3.2 4.9-3.4 7.8Z"/><path d="m13.5 8.9 3.1 3.1M5 19.2l-1.8.7.7-1.8"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3.2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m5.5 17 4.2-4.2 3.1 3.1 2.3-2.3 3.4 3.4M18.5 2.5v3M20 4h-3"/></symbol>
+    <symbol id="icon-gallery" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.7"/><path d="M8.5 2.8h9.2A3.5 3.5 0 0 1 21.2 6v9.2M8.5 15.8l2.9-2.9 2.3 2.3 1.7-1.7 2.2 2.2"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M6 6.5h12M6 12h12M6 17.5h12"/><circle cx="9" cy="6.5" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="10.5" cy="17.5" r="2.2"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3.5h7l5 5v12H6zM13 3.5v5h5M9 13h6M9 16.5h4"/></symbol>
+    <symbol id="icon-image-add" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="14" height="13" rx="2.5"/><path d="m5.5 16 3.6-3.6 2.5 2.5 1.8-1.8 2.6 2.6M18.5 2.5v5M21 5h-5"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3.5 11.5 16.8-7.2-5.7 16-3-6.2-8.1-2.6Z"/><path d="m11.6 14.1 4.8-4.8"/></symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="M12 2.7c.8 5.2 2.4 6.8 7.6 7.6-5.2.8-6.8 2.4-7.6 7.6-.8-5.2-2.4-6.8-7.6-7.6 5.2-.8 6.8-2.4 7.6-7.6ZM19 16.5c.3 2.1.9 2.7 3 3-2.1.3-2.7.9-3 3-.3-2.1-.9-2.7-3-3 2.1-.3 2.7-.9 3-3Z"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.2"/><path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v7.6A2.2 2.2 0 0 0 6.2 16H8"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4.5h6V7M7 7l.8 12h8.4L17 7M10 11v4.5M14 11v4.5"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.8 12s3.4-5.5 9.2-5.5 9.2 5.5 9.2 5.5-3.4 5.5-9.2 5.5S2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24"><path d="m4 4 16 16M9.9 6.8A9.8 9.8 0 0 1 12 6.5c5.8 0 9.2 5.5 9.2 5.5a15 15 0 0 1-2.4 3M14.3 17.2c-.7.2-1.5.3-2.3.3-5.8 0-9.2-5.5-9.2-5.5a15.4 15.4 0 0 1 4-4.3M10.3 10.3a2.4 2.4 0 0 0 3.4 3.4"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M18.2 9a7.5 7.5 0 0 0-12.7-2M5.8 15a7.5 7.5 0 0 0 12.7 2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24"><circle cx="8.5" cy="15.5" r="4"/><path d="m11.4 12.6 8.1-8.1M16 8l2.2 2.2M13.8 10.2 16 12.4"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="icon-paperclip" viewBox="0 0 24 24"><path d="m9.2 12.8 5.2-5.2a3.2 3.2 0 0 1 4.5 4.5l-7.2 7.2a5 5 0 0 1-7.1-7.1l7.1-7.1"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m5 16.5-.6 3.1 3.1-.6L19 7.5a2.2 2.2 0 0 0-3.1-3.1L5 16.5ZM14.5 6.2l3.3 3.3"/></symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+    <symbol id="dudu-mascot" viewBox="0 0 160 130">
+      <path d="M37 22c-5-8 4-15 10-8l10 10" fill="#fffdf7" stroke="#3f3548" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M123 22c5-8-4-15-10-8l-10 10" fill="#fffdf7" stroke="#3f3548" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M31 94c-12 0-20-8-20-18 0-11 9-19 21-18 4-20 21-34 43-34 23 0 40 12 45 34 14-1 24 8 24 20 0 11-9 18-22 18H31Z" fill="#fffdf7" stroke="#3f3548" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M45 82c9-8 19-5 24 1 9-9 21-10 29-1 7-7 17-7 24-1" fill="none" stroke="#ef6f7d" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="57" cy="64" rx="4" ry="5" fill="#3f3548"/><ellipse cx="103" cy="64" rx="4" ry="5" fill="#3f3548"/>
+      <circle cx="58.5" cy="62.5" r="1.2" fill="#fffdf7"/><circle cx="104.5" cy="62.5" r="1.2" fill="#fffdf7"/>
+      <ellipse cx="43" cy="76" rx="8" ry="4.5" fill="#f5b5ba"/><ellipse cx="117" cy="76" rx="8" ry="4.5" fill="#f5b5ba"/>
+      <path d="M75 75c3 3 7 3 10 0" fill="none" stroke="#3f3548" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M130 44c1.2 4.8 2.8 6.4 7.6 7.6-4.8 1.2-6.4 2.8-7.6 7.6-1.2-4.8-2.8-6.4-7.6-7.6 4.8-1.2 6.4-2.8 7.6-7.6Z" fill="#f5c85f" stroke="#3f3548" stroke-width="2.2" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="studio-rail" aria-label="主导航">
+      <button class="brand-lockup" type="button" data-view="writer" aria-label="回到小说工作台">
+        <span class="brand-mascot"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span>
+        <span class="brand-words"><strong>滴嘟创作屋</strong><small>DUDU STUDIO</small></span>
+      </button>
+      <nav class="side-nav" aria-label="创作区域">
+        <button class="nav-item is-active" type="button" data-view="writer"><span class="nav-icon"><svg aria-hidden="true"><use href="#icon-write"/></svg></span><span><b>小说工作台</b><small>AI 自动连载</small></span></button>
+        <button class="nav-item" type="button" data-view="image"><span class="nav-icon"><svg aria-hidden="true"><use href="#icon-image"/></svg></span><span><b>绘图工作台</b><small>把想象画出来</small></span></button>
+        <button class="nav-item" type="button" data-view="gallery"><span class="nav-icon"><svg aria-hidden="true"><use href="#icon-gallery"/></svg></span><span><b>我的作品架</b><small>收好每次心动</small></span></button>
+      </nav>
+      <div class="rail-bottom">
+        <div class="mascot-note">
+          <svg class="mascot-note-art" viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg>
+          <p id="mascotTip">今天也要写一点喜欢的故事呀。</p>
+          <button id="mascotButton" class="text-link" type="button">听滴嘟说</button>
+        </div>
+        <button class="api-card" id="sidebarApiButton" type="button"><span class="api-dot" aria-hidden="true"></span><span><b id="sidebarApiLabel">还没接上 API</b><small>点这里配置小屋</small></span><svg aria-hidden="true"><use href="#icon-settings"/></svg></button>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="mini-mascot"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span><strong>滴嘟创作屋</strong></div>
+        <div class="page-title"><span id="topbarIcon" class="topbar-icon"><svg aria-hidden="true"><use href="#icon-write"/></svg></span><div><h1 id="viewTitle">小说工作台</h1><p id="viewSubtitle">写下去，故事会自己长出尾巴。</p></div></div>
+        <div class="topbar-actions"><span class="save-pill" id="savePill"><span class="save-dot"></span><span>本地自动保存</span></span><button class="api-pill is-offline" id="topApiButton" type="button"><span class="api-dot" aria-hidden="true"></span><span id="topApiLabel">API 未配置</span><svg aria-hidden="true"><use href="#icon-settings"/></svg></button></div>
+      </header>
+
+      <div class="view-host">
+        <section class="app-view is-active" id="writerView" data-view-panel="writer" aria-labelledby="writerHeading">
+          <div class="view-heading">
+            <div><h2 id="writerHeading">你给方向，<span class="coral-underline">滴嘟一章章写。</span></h2><p>AI 负责正文，生成后自动保存并编号。你只需要写本章要求和长期写作指令。</p></div>
+            <div class="heading-doodle" aria-hidden="true"><svg viewBox="0 0 120 78"><path d="M10 55c20-30 48-39 72-16 7 7 13 15 25 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7"/><path d="m99 41 10 7-9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 22c2 5 4 7 9 9-5 2-7 4-9 9-2-5-4-7-9-9 5-2 7-4 9-9Z" fill="currentColor"/></svg></div>
+          </div>
+
+          <div class="writer-layout">
+            <section class="paper-panel" aria-label="AI 小说章节">
+              <div class="paper-tape tape-left" aria-hidden="true"></div><div class="paper-tape tape-right" aria-hidden="true"></div>
+              <div class="paper-toolbar">
+                <div class="story-title-wrap"><span class="story-mark">AI</span><input id="manuscriptTitle" class="title-input" type="text" value="未命名故事" maxlength="60" aria-label="作品标题" /></div>
+                <div class="paper-actions">
+                  <button class="icon-button" id="openStoryLibraryButton" type="button" title="小说库" aria-label="小说库"><svg aria-hidden="true"><use href="#icon-gallery"/></svg></button>
+                  <button class="icon-button" id="newStoryButton" type="button" title="新建小说" aria-label="新建小说"><svg aria-hidden="true"><use href="#icon-plus"/></svg></button>
+                  <button class="icon-button" id="openInstructionButton" type="button" title="后台写作指令" aria-label="后台写作指令"><svg aria-hidden="true"><use href="#icon-edit"/></svg></button>
+                  <button class="icon-button" id="exportStoryButton" type="button" title="导出 TXT 全书" aria-label="导出 TXT 全书"><svg aria-hidden="true"><use href="#icon-download"/></svg></button>
+                  <button class="icon-button word-export-button" id="exportWordButton" type="button" title="导出 Word 文档" aria-label="导出 Word 文档"><svg aria-hidden="true"><use href="#icon-file"/></svg></button>
+                </div>
+              </div>
+              <div class="chapter-reader-shell">
+                <div class="chapter-reader-head"><span class="chapter-badge" id="chapterBadge">尚未生成章节</span><div class="chapter-reader-tools"><span class="chapter-live-state" id="chapterLiveState">等待第一章</span><button class="chapter-tool-button" id="editChapterButton" type="button" disabled><svg aria-hidden="true"><use href="#icon-edit"/></svg>编辑</button><button class="chapter-tool-button is-danger" id="deleteChapterButton" type="button" disabled><svg aria-hidden="true"><use href="#icon-trash"/></svg>删除</button></div></div>
+                <article id="chapterReader" class="chapter-reader" aria-live="polite">
+                  <div class="chapter-reader-empty"><span class="empty-mascot"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span><h3>这里会长出第一段故事</h3><p>在右侧写下第一章要求，滴嘟写完后会自动保存并编号。</p></div>
+                </article>
+                <textarea id="chapterEditor" class="chapter-editor" rows="16" aria-label="编辑当前章节" hidden></textarea>
+                <div class="chapter-edit-bar" id="chapterEditBar" hidden><span>修改后会自动保存到本地，并在下次生成前同步后台大纲。</span><div><button class="ghost-button" id="cancelChapterEditButton" type="button">取消</button><button class="primary-button" id="saveChapterEditButton" type="button"><svg aria-hidden="true"><use href="#icon-check"/></svg>保存本章</button></div></div>
+              </div>
+              <footer class="paper-footer">
+                <span id="saveStatus"><span class="save-dot"></span>章节自动记录到这台电脑</span>
+                <span class="paper-stats"><b id="chapterCount">0</b> 章 · <b id="charCount">0</b> 字 · 约 <b id="readingTime">0</b> 分钟</span>
+              </footer>
+            </section>
+
+            <aside class="assistant-panel writer-console" aria-label="AI 连载控制台">
+              <header class="assistant-header">
+                <span class="assistant-avatar"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span>
+                <div><h3>滴嘟 AI 连载台</h3><p><span class="online-dot"></span>自动写章 · 自动编号</p></div>
+                <button class="mini-soft-button" id="consoleInstructionButton" type="button"><svg aria-hidden="true"><use href="#icon-edit"/></svg>后台指令</button>
+              </header>
+
+              <div class="chapter-list-zone">
+                <div class="console-section-head"><div><b>章节记录</b><span id="chapterListCount">0 章</span></div><button class="outline-status" id="outlineStatus" type="button" title="查看或编辑后台关键大纲">大纲待建立</button></div>
+                <div class="chapter-list" id="chapterList" aria-label="章节记录"></div>
+              </div>
+
+              <div class="writer-composer">
+                <div class="instruction-summary">
+                  <div><span>后台写作指令</span><p id="instructionSummary">还没有长期要求，可以填写文风、人称、禁忌和角色设定。</p></div>
+                  <button type="button" id="openInstructionInlineButton">编辑</button>
+                </div>
+                <div class="reference-zone">
+                  <div class="reference-zone-head"><span><svg aria-hidden="true"><use href="#icon-paperclip"/></svg>参考资料</span><div class="reference-buttons"><button type="button" class="mini-soft-button" id="addWriterFileButton"><svg aria-hidden="true"><use href="#icon-file"/></svg>文件</button><button type="button" class="mini-soft-button" id="addWriterImageButton"><svg aria-hidden="true"><use href="#icon-image-add"/></svg>图片</button></div></div>
+                  <div class="reference-empty" id="writerReferenceEmpty">可上传 txt / md / docx，或给视觉模型上传氛围图。</div>
+                  <div class="file-chip-list" id="writerFileRefs"></div><div class="image-chip-list" id="writerImageRefs"></div>
+                </div>
+                <label class="chapter-request-label" for="writerPrompt">本章要求</label>
+                <textarea id="writerPrompt" class="writer-prompt" rows="3" placeholder="例如：写第一章，主角在雨夜搬进新公寓，发现邻居似乎认识自己。节奏慢一点，结尾留悬念。" aria-label="本章要求"></textarea>
+                <div class="composer-controls">
+                  <div class="compact-field"><label for="writerLength">本章长度</label><select id="writerLength"><option value="1800">短章</option><option value="3000" selected>标准章</option><option value="4500">长章</option></select></div>
+                  <button class="send-button" id="writerSendButton" type="button" aria-label="生成下一章"><span>生成下一章</span><svg aria-hidden="true"><use href="#icon-sparkle"/></svg></button>
+                  <button class="soft-button rewrite-chapter-button" id="rewriteChapterButton" type="button"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>重写此章…</button>
+                </div>
+                <p class="composer-note" id="writerModelNote">还没有选择文本模型，去 API 设置里接上吧。</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <section class="app-view" id="imageView" data-view-panel="image" aria-labelledby="imageHeading" hidden>
+          <div class="view-heading image-heading">
+            <div><h2 id="imageHeading">把画面拆成小块，<span class="mint-underline">一块块画准。</span></h2><p>人物、场景、动作、构图分开写，再配上参考图。这样模型更容易听懂你要的画。</p></div>
+            <div class="heading-sticker" aria-hidden="true">先看参考<br/>再想镜头</div>
+          </div>
+          <div class="image-layout">
+            <section class="image-form-card" aria-label="图片生成参数">
+              <form id="imageForm" novalidate>
+                <section class="form-section reference-section">
+                  <div class="section-heading"><div><span class="section-icon coral"><svg aria-hidden="true"><use href="#icon-image-add"/></svg></span><h3>参考图</h3></div><p>有参考图时，默认走图片编辑接口；没有时走普通生图接口。</p></div>
+                  <div class="reference-grid">
+                    <div class="reference-drop" data-ref-kind="character" tabindex="0" role="button" aria-label="上传人物参考图">
+                      <input class="visually-hidden" id="characterImageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+                      <span class="drop-icon"><svg aria-hidden="true"><use href="#icon-image"/></svg></span><strong>人物参考图</strong><small>脸、发型、服装、气质</small><span class="drop-action">点击或拖进来</span><div class="thumb-strip" id="characterRefs"></div>
+                    </div>
+                    <div class="reference-drop" data-ref-kind="scene" tabindex="0" role="button" aria-label="上传场景参考图">
+                      <input class="visually-hidden" id="sceneImageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+                      <span class="drop-icon mint"><svg aria-hidden="true"><use href="#icon-image"/></svg></span><strong>场景参考图</strong><small>空间、陈设、天气、氛围</small><span class="drop-action">点击或拖进来</span><div class="thumb-strip" id="sceneRefs"></div>
+                    </div>
+                    <div class="reference-drop compact-drop" data-ref-kind="style" tabindex="0" role="button" aria-label="上传风格参考图">
+                      <input class="visually-hidden" id="styleImageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+                      <span class="drop-icon lilac"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg></span><strong>风格参考</strong><small>笔触、配色、质感</small><span class="drop-action">可选</span><div class="thumb-strip" id="styleRefs"></div>
+                    </div>
+                  </div>
+                  <p class="field-hint">参考图只在本次页面会话中使用。图片会自动压缩到适合上传的尺寸。</p>
+                </section>
+
+                <section class="form-section">
+                  <div class="section-heading"><div><span class="section-icon butter"><svg aria-hidden="true"><use href="#icon-write"/></svg></span><h3>画面主角</h3></div><p>把角色设定写得越具体，脸和衣服越稳定。</p></div>
+                  <label class="field"><span>人物与外观</span><textarea id="imageCharacter" rows="3" placeholder="例如：银灰色短发的少女，琥珀色眼睛，穿宽松奶白色针织衫和深蓝百褶裙，神情有点倔强。"></textarea></label>
+                  <label class="field"><span>动作与表情</span><textarea id="imageAction" rows="2" placeholder="例如：坐在窗边回头看向镜头，一只手抱着速写本，嘴唇微抿，像刚被打断思路。"></textarea></label>
+                </section>
+
+                <section class="form-section">
+                  <div class="section-heading"><div><span class="section-icon mint"><svg aria-hidden="true"><use href="#icon-image"/></svg></span><h3>场景与镜头</h3></div><p>场景和构图拆开写，避免模型把氛围和机位混在一起。</p></div>
+                  <label class="field"><span>场景描述</span><textarea id="imageScene" rows="3" placeholder="例如：放学后的旧图书馆，斜阳穿过高窗，空气里有细小灰尘，木质书架上摆满旧书。"></textarea></label>
+                  <div class="field"><span>构图</span><div class="chip-row" id="compositionChips" aria-label="构图快捷选项"><button type="button" class="choice-chip" data-value="半身构图">半身</button><button type="button" class="choice-chip" data-value="全身构图">全身</button><button type="button" class="choice-chip" data-value="脸部特写">特写</button><button type="button" class="choice-chip" data-value="三分法构图">三分法</button><button type="button" class="choice-chip" data-value="中心对称构图">中心对称</button><button type="button" class="choice-chip" data-value="低机位仰拍">仰拍</button><button type="button" class="choice-chip" data-value="俯视远景">俯视</button><button type="button" class="choice-chip" data-value="过肩镜头">过肩</button></div><input id="imageComposition" class="field-input" type="text" placeholder="也可以直接写：低机位半身构图，人物偏右，左侧留出窗户和阳光。"></div>
+                  <div class="field-grid three"><label class="field"><span>景别</span><select id="imageShot"><option value="">自动</option><option>远景</option><option>全景</option><option>中景</option><option>近景</option><option>特写</option></select></label><label class="field"><span>镜头</span><select id="imageLens"><option value="">自动</option><option>广角镜头</option><option>35mm 镜头</option><option>50mm 镜头</option><option>85mm 人像镜头</option><option>微距镜头</option><option>电影长焦</option></select></label><label class="field"><span>视角</span><select id="imageAngle"><option value="">自动</option><option>平视</option><option>轻微仰视</option><option>俯视</option><option>鸟瞰</option><option value="低机位">低机位</option></select></label></div>
+                </section>
+                <section class="form-section">
+                  <div class="section-heading"><div><span class="section-icon lilac"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg></span><h3>光线与画风</h3></div><p>最后再决定光线和画面质感。</p></div>
+                  <div class="field-grid two"><label class="field"><span>光线</span><select id="imageLighting"><option value="">自动</option><option>自然柔光</option><option>黄昏逆光</option><option>窗边侧光</option><option>阴天散射光</option><option>霓虹夜景</option><option>舞台聚光灯</option><option>月光冷调</option></select></label><label class="field"><span>画风</span><select id="imageStyle"><option value="">自动</option><option>柔和日系插画</option><option>精致二次元立绘</option><option>轻水彩绘本</option><option>厚涂电影概念图</option><option>复古漫画分镜</option><option>黏土微缩质感</option><option>清新像素画</option><option>写实摄影</option></select></label></div>
+                  <label class="field"><span>补充说明</span><textarea id="imageExtra" rows="2" placeholder="还想加什么？例如：头发被风吹起，画面里不要出现文字，人物保持同一张脸。"></textarea></label>
+                  <label class="field"><span>不想要的内容</span><input id="imageNegative" class="field-input" type="text" placeholder="例如：多余手指、畸形、文字、水印、低清晰度" /></label>
+                </section>
+
+                <details class="prompt-preview"><summary><span><svg aria-hidden="true"><use href="#icon-eye"/></svg>查看拼好的最终提示词</span><svg class="summary-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></summary><pre id="finalImagePrompt">填写画面信息后，这里会实时显示拼好的提示词。</pre><button class="mini-soft-button" id="copyImagePromptButton" type="button"><svg aria-hidden="true"><use href="#icon-copy"/></svg>复制提示词</button></details>
+
+                <section class="generate-bar">
+                  <div class="generate-options"><label class="field compact"><span>尺寸</span><select id="imageSize"><option value="1024x1024">方形 1:1</option><option value="1536x1024">横向 3:2</option><option value="1024x1536">竖向 2:3</option><option value="1792x1024">宽屏 16:9</option><option value="1024x1792">长图 9:16</option><option value="512x512">小方图 512</option></select></label><label class="field compact"><span>张数</span><select id="imageCount"><option value="1">1 张</option><option value="2">2 张</option><option value="4">4 张</option></select></label></div>
+                  <button class="generate-button" id="generateImageButton" type="button"><span class="generate-ink"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg></span><span><b>开始画</b><small id="generateHint">先用文字描述画面，或上传参考图</small></span></button>
+                </section>
+              </form>
+            </section>
+
+            <aside class="image-preview-panel" aria-label="图片生成结果">
+              <header class="preview-header"><div><h3>画布</h3><p>生成结果会自动放进作品架</p></div><span class="brush-badge" id="imageModelBadge">生图模型未设置</span></header>
+              <div class="preview-empty" id="imageEmpty">
+                <div class="empty-frame" aria-hidden="true"><span class="frame-cloud cloud-one"></span><span class="frame-cloud cloud-two"></span><span class="frame-sun"></span><svg viewBox="0 0 160 130"><use href="#dudu-mascot"/></svg><span class="frame-spark one"><svg><use href="#icon-sparkle"/></svg></span><span class="frame-spark two"><svg><use href="#icon-sparkle"/></svg></span></div>
+                <h4>第一张画会出现在这里</h4><p>把人物和场景分开告诉滴嘟，它会更认真地画。</p>
+              </div>
+              <div class="preview-loading" id="imageLoading" hidden><div class="paint-loader" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h4 id="imageLoadingTitle">正在铺底色…</h4><p id="imageLoadingNote">参考图整理好了，正在请求生图模型。</p></div>
+              <div class="preview-error" id="imageError" hidden><span class="error-mark">!</span><h4>这次没有画成</h4><p id="imageErrorMessage">请检查 API 设置后重试。</p><button type="button" class="soft-button" id="retryImageButton"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>再试一次</button></div>
+              <div class="result-grid" id="imageResults" hidden></div>
+              <div class="preview-footnote"><span><svg aria-hidden="true"><use href="#icon-check"/></svg>结果自动保存</span><span id="resultMeta">等待第一张作品</span></div>
+            </aside>
+          </div>
+        </section>
+        <section class="app-view" id="galleryView" data-view-panel="gallery" aria-labelledby="galleryHeading" hidden>
+          <div class="view-heading gallery-heading">
+            <div><h2 id="galleryHeading">每次画好的，都<strong>收进小抽屉。</strong></h2><p>图片会保存在当前浏览器里。可以重新载入参数，也可以把喜欢的画继续当作参考图。</p></div>
+            <div class="gallery-count"><b id="galleryCount">0</b><span>件作品</span></div>
+          </div>
+          <div class="gallery-toolbar"><div class="gallery-tabs" role="tablist" aria-label="作品类型"><button class="is-active" type="button" data-gallery-tab="images" role="tab" aria-selected="true">生成的画</button><button type="button" data-gallery-tab="manuscripts" role="tab" aria-selected="false">当前手稿</button></div><div class="gallery-toolbar-actions"><button class="soft-button" id="clearGalleryButton" type="button"><svg aria-hidden="true"><use href="#icon-trash"/></svg>清空作品架</button><button class="soft-button" id="refreshGalleryButton" type="button"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>刷新抽屉</button></div></div>
+          <div class="gallery-body" id="galleryBody"></div>
+          <div class="gallery-empty" id="galleryEmpty" hidden><span class="gallery-empty-art"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span><h3>抽屉还是空的</h3><p>去绘图工作台画一张，作品就会自动出现在这里。</p><button class="primary-button" type="button" data-view="image">去画一张</button></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-tabs" aria-label="移动端主导航">
+    <button class="is-active" type="button" data-view="writer"><svg aria-hidden="true"><use href="#icon-write"/></svg><span>小说</span></button>
+    <button type="button" data-view="image"><svg aria-hidden="true"><use href="#icon-image"/></svg><span>绘图</span></button>
+    <button type="button" data-view="gallery"><svg aria-hidden="true"><use href="#icon-gallery"/></svg><span>作品</span></button>
+    <button type="button" id="mobileSettingsButton"><svg aria-hidden="true"><use href="#icon-settings"/></svg><span>API</span></button>
+  </nav>
+  <dialog class="instruction-dialog" id="storyInstructionDialog" aria-labelledby="storyInstructionTitle">
+    <div class="instruction-sheet">
+      <header class="instruction-head">
+        <span class="instruction-icon"><svg aria-hidden="true"><use href="#icon-edit"/></svg></span>
+        <div><h2 id="storyInstructionTitle">后台写作指令</h2><p>这些要求会自动加入每一次章节生成和重写。</p></div>
+        <button class="icon-button" id="closeStoryInstructionButton" type="button" aria-label="关闭后台指令"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </header>
+      <div class="instruction-body">
+        <label class="field"><span>长期写作要求</span><textarea id="storyInstructions" rows="10" placeholder="例如：&#10;1. 第三人称限知视角，文字细腻但不要拖沓；&#10;2. 每章 2500–3500 字，结尾保留钩子；&#10;3. 主角不能突然 OOC，感情线慢热；&#10;4. 不出现系统面板、作者旁白和总结式结尾。"></textarea></label>
+        <p class="instruction-tip">会同时用于“生成下一章”和“重写此章”。留空则只使用本章要求。</p>
+      </div>
+      <footer class="instruction-foot"><button class="ghost-button" id="cancelStoryInstructionButton" type="button">取消</button><button class="primary-button" id="saveStoryInstructionButton" type="button"><svg aria-hidden="true"><use href="#icon-check"/></svg>保存指令</button></footer>
+    </div>
+  </dialog>
+  <dialog class="instruction-dialog rewrite-dialog" id="rewriteRequestDialog" aria-labelledby="rewriteRequestTitle">
+    <div class="instruction-sheet">
+      <header class="instruction-head">
+        <span class="instruction-icon rewrite"><svg aria-hidden="true"><use href="#icon-refresh"/></svg></span>
+        <div><h2 id="rewriteRequestTitle">重写此章</h2><p id="rewriteChapterNote">重写成功后会覆盖当前章，不会新增章节编号。</p></div>
+        <button class="icon-button" id="closeRewriteRequestButton" type="button" aria-label="关闭重写窗口"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </header>
+      <div class="instruction-body">
+        <label class="field"><span>重写要求</span><textarea id="rewriteInstructions" rows="8" placeholder="例如：保留原有情节，但把这一章写得更紧张；强化雨夜氛围和两人的对白；删掉结尾的总结，改成悬念收尾。"></textarea></label>
+        <p class="instruction-tip">可以只写这一章的重写方向。留空时会根据原章内容和后台写作指令自动优化。</p>
+      </div>
+      <footer class="instruction-foot"><button class="ghost-button" id="cancelRewriteRequestButton" type="button">取消</button><button class="primary-button" id="confirmRewriteButton" type="button"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg>开始重写</button></footer>
+    </div>
+  </dialog>
+  <dialog class="instruction-dialog outline-dialog" id="storyOutlineDialog" aria-labelledby="storyOutlineTitle">
+    <div class="instruction-sheet">
+      <header class="instruction-head">
+        <span class="instruction-icon"><svg aria-hidden="true"><use href="#icon-file"/></svg></span>
+        <div><h2 id="storyOutlineTitle">后台关键大纲</h2><p>每次生成和重写都会读取这份大纲，用来检查前后一致性。</p></div>
+        <button class="icon-button" id="closeStoryOutlineButton" type="button" aria-label="关闭后台大纲"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </header>
+      <div class="instruction-body">
+        <div class="outline-dialog-meta" id="outlineDialogMeta">尚未建立大纲。</div>
+        <label class="field"><span>大纲内容</span><textarea id="storyOutlineEditor" rows="16" placeholder="可以手动写下人物关系、关键事件、伏笔、角色状态、未解决冲突和最近场景。后续生成会优先使用这里的内容。"></textarea></label>
+        <p class="instruction-tip">手动保存后，后续生成会读取你编辑的版本。每章通常只保留 2-3 句关键概括，只有重要伏笔、关系变化或冲突才会补充更多。</p>
+        <div class="outline-rebuild-progress" id="outlineRebuildProgress" role="status" aria-live="polite" hidden><div class="outline-progress-track"><span id="outlineProgressBar"></span></div><p id="outlineProgressText">准备重建大纲…</p></div>
+      </div>
+      <footer class="instruction-foot"><button class="soft-button" id="rebuildOutlineButton" type="button"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>重建精简大纲</button><button class="ghost-button" id="cancelStoryOutlineButton" type="button">取消</button><button class="primary-button" id="saveStoryOutlineButton" type="button"><svg aria-hidden="true"><use href="#icon-check"/></svg>保存大纲</button></footer>
+    </div>
+  </dialog>
+  <dialog class="instruction-dialog story-library-dialog" id="storyLibraryDialog" aria-labelledby="storyLibraryTitle">
+    <div class="instruction-sheet">
+      <header class="instruction-head">
+        <span class="instruction-icon"><svg aria-hidden="true"><use href="#icon-gallery"/></svg></span>
+        <div><h2 id="storyLibraryTitle">小说库</h2><p>每本小说都有独立的章节、后台指令和关键大纲。</p></div>
+        <button class="icon-button" id="closeStoryLibraryButton" type="button" aria-label="关闭小说库"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </header>
+      <div class="instruction-body">
+        <div class="story-library-list" id="storyLibraryList"></div>
+      </div>
+      <footer class="instruction-foot"><button class="ghost-button" id="cancelStoryLibraryButton" type="button">关闭</button><button class="primary-button" id="newStoryFromLibraryButton" type="button"><svg aria-hidden="true"><use href="#icon-plus"/></svg>新建小说</button></footer>
+    </div>
+  </dialog>
+  <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="settings-sheet">
+      <header class="settings-head">
+        <div class="settings-title-wrap"><span class="settings-mascot"><svg viewBox="0 0 160 130" aria-hidden="true"><use href="#dudu-mascot"/></svg></span><div><h2 id="settingsTitle">API 小屋</h2><p>接上你的中转站或 OpenAI 兼容服务。</p></div></div>
+        <button class="icon-button close-button" id="closeSettingsButton" type="button" aria-label="关闭设置"><svg aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </header>
+      <div class="settings-body">
+        <div class="settings-callout"><span><svg aria-hidden="true"><use href="#icon-key"/></svg></span><p><b>密钥只留在本机。</b>它会保存到当前浏览器的 localStorage，并由本机 Node 代理转发给你填写的 API 地址。</p></div>
+        <section class="settings-section">
+          <h3>连接信息</h3>
+          <label class="field"><span>API Base URL</span><input id="apiBaseUrl" class="field-input" type="url" autocomplete="off" placeholder="https://api.openai.com/v1" /><small>填到 <code>/v1</code> 即可，也支持中转站常见的 <code>/v1/chat/completions</code> 完整地址。</small></label>
+          <div class="endpoint-preview" id="endpointPreview"><span>请求路径预览</span><code>先填写 Base URL</code></div>
+          <label class="field"><span>API Key</span><div class="secret-input"><input id="apiKey" class="field-input" type="password" autocomplete="off" placeholder="sk-..." /><button type="button" id="toggleApiKeyButton" aria-label="显示或隐藏 API Key"><svg aria-hidden="true"><use href="#icon-eye"/></svg></button></div></label>
+          <div class="field-grid two"><label class="field"><span>鉴权方式</span><select id="authType"><option value="bearer">Authorization: Bearer</option><option value="x-api-key">x-api-key</option><option value="api-key">api-key</option><option value="none">不添加密钥</option></select></label><label class="field"><span>生图接口策略</span><select id="imageMode"><option value="auto">自动：有参考图走 edits</option><option value="generations">始终走 generations</option><option value="edits">始终走 edits</option></select></label></div>
+          <details class="advanced-settings"><summary>额外请求头（可选）</summary><label class="field"><span>JSON 对象</span><textarea id="extraHeaders" rows="3" placeholder='例如：{"X-Custom-Header":"value"}'></textarea></label></details>
+        </section>
+        <section class="settings-section">
+          <div class="section-heading"><div><span class="section-icon mint"><svg aria-hidden="true"><use href="#icon-sparkle"/></svg></span><h3>模型</h3></div><button class="mini-soft-button" id="fetchModelsButton" type="button"><svg aria-hidden="true"><use href="#icon-refresh"/></svg>拉取模型列表</button></div>
+          <div class="field-grid two"><label class="field"><span>文本模型</span><input id="textModel" class="field-input" list="textModelList" placeholder="例如：gpt-4.1-mini" /><datalist id="textModelList"></datalist></label><label class="field"><span>生图模型</span><input id="imageModel" class="field-input" list="imageModelList" placeholder="例如：gpt-image-1 / dall-e-3" /><datalist id="imageModelList"></datalist></label></div>
+          <div class="model-list-note" id="modelListNote">拉取后会在这里显示接口返回的全部模型，可直接搜索并选择。</div>
+          <div class="model-browser" id="modelBrowser" hidden><div class="model-browser-head"><div><b>全部模型</b><span class="model-count-badge" id="modelCountBadge">0</span></div><input id="modelSearch" class="model-search-input" type="search" placeholder="搜索模型 ID…" autocomplete="off" /></div><div class="model-browser-list" id="modelBrowserList" role="listbox" aria-label="全部模型"></div><div class="model-browser-empty" id="modelBrowserEmpty" hidden>没有匹配的模型。</div></div>
+        </section>
+        <section class="settings-section test-section">
+          <div class="test-copy"><h3>先试一根小线</h3><p>测试不会生成图片，只会让文本模型回一个词，用来确认地址、密钥和模型名都能用。</p></div>
+          <button class="soft-button" id="testApiButton" type="button"><svg aria-hidden="true"><use href="#icon-check"/></svg>测试文本模型</button>
+          <div class="api-status-box" id="apiStatusBox" role="status"><span class="status-light"></span><div><b>还没有测试</b><p>填好信息后点一下测试。</p></div></div>
+        </section>
+      </div>
+      <footer class="settings-foot"><button class="ghost-button" id="clearSettingsButton" type="button">清空配置</button><button class="ghost-button" id="cancelSettingsButton" type="button">取消</button><button class="primary-button" id="saveSettingsButton" type="button"><svg aria-hidden="true"><use href="#icon-check"/></svg>保存设置</button></footer>
+    </div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightboxDialog" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner"><header><h2 id="lightboxTitle">作品预览</h2><button class="icon-button" id="closeLightboxButton" type="button" aria-label="关闭预览"><svg aria-hidden="true"><use href="#icon-close"/></svg></button></header><img id="lightboxImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="生成的图片预览" /><footer><button class="soft-button" id="downloadLightboxButton" type="button"><svg aria-hidden="true"><use href="#icon-download"/></svg>下载图片</button></footer></div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <input class="visually-hidden" id="writerFileInput" type="file" accept=".txt,.md,.markdown,.json,.csv,.html,.htm,.docx" multiple />
+  <input class="visually-hidden" id="writerImageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple />
+  <script src="static-api.js?v=20261222a"></script>
+  <script src="app.js?v=20261215b"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

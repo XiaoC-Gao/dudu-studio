@@ -1,0 +1,7 @@
+.runtime/
+tools/cloudflared.exe
+*.log
+*.pid
+*.tmp
+*.zip
+.deploy-tmp/

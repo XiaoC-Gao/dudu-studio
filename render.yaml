@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dudu-studio
+    runtime: node
+    plan: free
+    buildCommand: node --check server.js
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NO_OPEN
+        value: "1"
+      - key: DUDU_ACCESS_TOKEN
+        sync: false
